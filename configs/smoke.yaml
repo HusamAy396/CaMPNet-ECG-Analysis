@@ -1,0 +1,37 @@
+# Tiny CPU configuration to check the whole pipeline runs (same code, smaller model).
+data_dir: data/processed_synthetic
+output_dir: outputs_smoke
+seed: 42
+threshold: 0.5
+
+model:
+  type: campnet
+  signal_len: 5000
+  patch_len: 50
+  n_features: 9
+  d_model: 64
+  n_layers: 2
+  n_heads: 4
+  dropout: 0.1
+
+train:
+  epochs: 4
+  batch_size: 32
+  lr: 5.0e-4
+  weight_decay: 1.0e-2
+  grad_clip: 1.0
+  lr_factor: 0.5
+  lr_patience: 1
+  lr_threshold: 1.0e-3
+  lr_cooldown: 0
+  early_stop_patience: 3
+  num_workers: 0
+  amp: false
+
+xgboost: {n_estimators: 100, max_depth: 4, learning_rate: 0.1, early_stopping_rounds: 10}
+
+runs:
+  campnet: {}
+  waveform_only: {model: {use_struct: false, use_meta: false}}
+  no_age_sex: {model: {use_meta: false}}
+  resnet_ecg: {model: {type: resnet, width: 16}}

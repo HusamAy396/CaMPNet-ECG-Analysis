@@ -1,0 +1,39 @@
+{
+  "data_dir": "data/processed_phase3_local_reports",
+  "output_dir": "outputs_phase3_local_reports",
+  "seed": 42,
+  "threshold": 0.5,
+  "model": {
+    "type": "campnet",
+    "signal_len": 5000,
+    "patch_len": 50,
+    "n_features": 9,
+    "d_model": 768,
+    "n_layers": 6,
+    "n_heads": 8,
+    "dropout": 0.1,
+    "use_meta": false,
+    "use_struct": false
+  },
+  "train": {
+    "epochs": 30,
+    "batch_size": 2,
+    "lr": 0.0001,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "lr_factor": 0.5,
+    "lr_patience": 2,
+    "lr_threshold": 0.001,
+    "lr_cooldown": 1,
+    "early_stop_patience": 5,
+    "num_workers": 0,
+    "amp": true
+  },
+  "xgboost": {
+    "n_estimators": 500,
+    "max_depth": 6,
+    "learning_rate": 0.05,
+    "early_stopping_rounds": 30
+  },
+  "run": "waveform_only"
+}

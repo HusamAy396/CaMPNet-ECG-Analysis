@@ -1,0 +1,37 @@
+# Paper-faithful configuration (GPU recommended; paper used RTX 4080s).
+data_dir: data/processed
+output_dir: outputs
+seed: 42
+threshold: 0.5            # decision threshold for F1/recall/precision/accuracy/specificity
+
+model:                    # shared CaMPNet settings (paper: d=768, 6 layers, 8 heads)
+  type: campnet
+  signal_len: 5000
+  patch_len: 50           # -> 100 patches
+  n_features: 9
+  d_model: 768
+  n_layers: 6
+  n_heads: 8
+  dropout: 0.1
+
+train:
+  epochs: 200             # upper bound; early stopping decides
+  batch_size: 64          # not reported in paper
+  lr: 1.0e-4              # not reported in paper
+  weight_decay: 1.0e-2    # not reported in paper
+  grad_clip: 1.0
+  lr_factor: 0.5
+  lr_patience: 3
+  lr_threshold: 1.0e-3    # relative threshold
+  lr_cooldown: 1
+  early_stop_patience: 10
+  num_workers: 4
+  amp: true
+
+xgboost: {n_estimators: 500, max_depth: 6, learning_rate: 0.05, early_stopping_rounds: 30}
+
+runs:                     # main model + paper's comparison / ablation models
+  campnet: {}
+  waveform_only: {model: {use_struct: false, use_meta: false}}
+  no_age_sex: {model: {use_meta: false}}
+  resnet_ecg: {model: {type: resnet, width: 64}}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CaMPNet – ECG comorbidity detection</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 24px auto; padding: 0 16px; color: #1d2433; }
+  h1 { font-size: 1.4rem; } fieldset { border: 1px solid #d5d9e0; border-radius: 8px; margin-bottom: 14px; }
+  label { display: inline-block; margin: 4px 12px 4px 0; font-size: .9rem; }
+  input[type=number] { width: 90px; } button { padding: 6px 16px; border-radius: 6px; border: 0; background: #2557a7; color: #fff; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; } td, th { border-bottom: 1px solid #eee; padding: 4px 8px; text-align: left; }
+  .pos { font-weight: 600; color: #b3261e; } canvas { width: 100%; border: 1px solid #e3e6ea; border-radius: 6px; }
+  .stars span { font-size: 1.6rem; cursor: pointer; color: #c9ced6; } .stars span.on { color: #e7a614; }
+  .note { font-size: .8rem; color: #5d6676; }
+</style>
+</head>
+<body>
+<h1>CaMPNet – multilabel cardiovascular comorbidity detection from 12-lead ECG</h1>
+<p class="note">Research prototype for a course replication. Not for clinical use.</p>
+<form id="f">
+  <fieldset><legend>ECG and demographics</legend>
+    <label>ECG CSV (5000 rows × 12 leads, 500 Hz) <input type="file" name="file" accept=".csv" required></label><br>
+    <label>Age <input type="number" name="age" value="65" min="0" max="120" required></label>
+    <label>Sex <select name="sex"><option value="M">Male</option><option value="F">Female</option></select></label>
+  </fieldset>
+  <fieldset><legend>Machine measurements (optional, ms / degrees)</legend><div id="feats"></div></fieldset>
+  <button type="submit">Predict</button>
+</form>
+<div id="out" hidden>
+  <h2>Lead II with attention heatmap</h2>
+  <canvas id="cv" width="1600" height="260"></canvas>
+  <h2>Predictions</h2><table id="tbl"></table>
+  <h2>Rate this prediction</h2>
+  <div class="stars" id="stars"></div>
+  <label>Your experience <select id="exp"><option>student</option><option>resident</option><option>cardiologist</option><option>other clinician</option><option>non-clinical</option></select></label>
+  <label>Comment <input id="cmt" size="40"></label>
+  <button id="send" type="button">Send feedback</button> <span id="fbmsg" class="note"></span>
+</div>
+<script>
+const FEATS = ["rr_interval","pr_interval","p_duration","qrs_duration","qt_interval","qtc_bazett","p_axis","qrs_axis","t_axis"];
+document.getElementById("feats").innerHTML = FEATS.map(n => `<label>${n} <input type="number" step="any" data-f="${n}"></label>`).join("");
+let rating = 0, predId = null;
+const stars = document.getElementById("stars");
+for (let i = 1; i <= 5; i++) { const s = document.createElement("span"); s.textContent = "★";
+  s.onclick = () => { rating = i; [...stars.children].forEach((c, j) => c.classList.toggle("on", j < i)); }; stars.appendChild(s); }
+
+document.getElementById("f").onsubmit = async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target), feats = {};
+  document.querySelectorAll("[data-f]").forEach(i => { if (i.value !== "") feats[i.dataset.f] = Number(i.value); });
+  fd.set("features", JSON.stringify(feats));
+  const r = await fetch("/predict", { method: "POST", body: fd });
+  if (!r.ok) { alert("Error: " + (await r.text())); return; }
+  const res = await r.json(); predId = res.prediction_id;
+  document.getElementById("out").hidden = false;
+  draw(res.signal_preview[1], res.attention);
+  const rows = Object.entries(res.probabilities).sort((a, b) => b[1] - a[1]);
+  document.getElementById("tbl").innerHTML = "<tr><th>Condition</th><th>Probability</th></tr>" +
+    rows.map(([k, v]) => `<tr><td class="${v >= res.threshold ? "pos" : ""}">${k}</td><td>${v.toFixed(3)}</td></tr>`).join("");
+};
+
+function draw(sig, attn) {
+  const cv = document.getElementById("cv"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  if (attn) { const mn = Math.min(...attn), mx = Math.max(...attn), w = W / attn.length;
+    attn.forEach((a, i) => { const t = (a - mn) / (mx - mn + 1e-9); g.fillStyle = `rgba(220,40,30,${0.05 + 0.55 * t})`; g.fillRect(i * w, 0, w + 1, H); }); }
+  const mn = Math.min(...sig), mx = Math.max(...sig);
+  g.beginPath(); g.strokeStyle = "#111"; g.lineWidth = 1.5;
+  sig.forEach((v, i) => { const x = i / (sig.length - 1) * W, y = H - 10 - (v - mn) / (mx - mn + 1e-9) * (H - 20); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  g.stroke();
+}
+
+document.getElementById("send").onclick = async () => {
+  if (!rating) { alert("Choose 1–5 stars first"); return; }
+  const r = await fetch("/feedback", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prediction_id: predId, rating, experience_level: document.getElementById("exp").value,
+                           comment: document.getElementById("cmt").value || null }) });
+  document.getElementById("fbmsg").textContent = r.ok ? "Thanks – feedback stored." : "Failed to store feedback.";
+};
+</script>
+</body>
+</html>

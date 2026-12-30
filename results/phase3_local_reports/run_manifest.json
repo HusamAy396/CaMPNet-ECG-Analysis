@@ -1,0 +1,88 @@
+{
+  "dataset": "MIMIC-IV-ECG 1.0",
+  "label_source": "reports",
+  "requested": 50000,
+  "seed": 42,
+  "failed_waveforms": 30,
+  "excluded_earlier_holdout_records": 364,
+  "split_method": "patient-disjoint; temporal patients excluded from development",
+  "splits": {
+    "train": {
+      "records": 34769,
+      "patients": 24890,
+      "positive_counts": {
+        "Normal": 6796,
+        "Atrial fibrillation": 4072,
+        "SVT/VT": 103,
+        "Cardiac arrest": 82,
+        "AV block": 2751,
+        "Unstable angina": 2906,
+        "STEMI/NSTEMI": 1056,
+        "Pulmonary embolism": 0,
+        "Hypertrophic cardiomyopathy": 3135,
+        "Aortic stenosis/insufficiency": 0,
+        "Mitral valve prolapse/stenosis": 1492,
+        "Pulmonary hypertension": 456,
+        "Heart failure": 0
+      }
+    },
+    "val": {
+      "records": 4836,
+      "patients": 3556,
+      "positive_counts": {
+        "Normal": 959,
+        "Atrial fibrillation": 522,
+        "SVT/VT": 10,
+        "Cardiac arrest": 12,
+        "AV block": 356,
+        "Unstable angina": 409,
+        "STEMI/NSTEMI": 147,
+        "Pulmonary embolism": 0,
+        "Hypertrophic cardiomyopathy": 449,
+        "Aortic stenosis/insufficiency": 0,
+        "Mitral valve prolapse/stenosis": 205,
+        "Pulmonary hypertension": 55,
+        "Heart failure": 0
+      }
+    },
+    "test": {
+      "records": 5004,
+      "patients": 3556,
+      "positive_counts": {
+        "Normal": 1031,
+        "Atrial fibrillation": 619,
+        "SVT/VT": 10,
+        "Cardiac arrest": 17,
+        "AV block": 406,
+        "Unstable angina": 422,
+        "STEMI/NSTEMI": 141,
+        "Pulmonary embolism": 0,
+        "Hypertrophic cardiomyopathy": 414,
+        "Aortic stenosis/insufficiency": 0,
+        "Mitral valve prolapse/stenosis": 207,
+        "Pulmonary hypertension": 58,
+        "Heart failure": 0
+      }
+    },
+    "temporal": {
+      "records": 4997,
+      "patients": 3226,
+      "positive_counts": {
+        "Normal": 960,
+        "Atrial fibrillation": 574,
+        "SVT/VT": 13,
+        "Cardiac arrest": 9,
+        "AV block": 416,
+        "Unstable angina": 422,
+        "STEMI/NSTEMI": 135,
+        "Pulmonary embolism": 0,
+        "Hypertrophic cardiomyopathy": 531,
+        "Aortic stenosis/insufficiency": 0,
+        "Mitral valve prolapse/stenosis": 226,
+        "Pulmonary hypertension": 60,
+        "Heart failure": 0
+      }
+    }
+  },
+  "limitations": "Report-derived proxies, no clinical diagnosis or demographics in open mode; not comparable directly to paper."
+}

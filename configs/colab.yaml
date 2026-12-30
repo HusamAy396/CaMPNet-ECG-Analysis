@@ -1,0 +1,39 @@
+# Real-data run on one GPU (Google Colab T4 or a lab GPU).
+# Same architecture as the paper (d=768, 6 layers, 8 heads); only the epoch budget
+# is smaller because we train on a subset (e.g. 10,000 ECGs) with limited GPU time.
+data_dir: data/processed
+output_dir: outputs
+seed: 42
+threshold: 0.5
+
+model:
+  type: campnet
+  signal_len: 5000
+  patch_len: 50
+  n_features: 9
+  d_model: 768
+  n_layers: 6
+  n_heads: 8
+  dropout: 0.1
+
+train:
+  epochs: 30              # paper: up to 200 with early stopping
+  batch_size: 64
+  lr: 1.0e-4
+  weight_decay: 1.0e-2
+  grad_clip: 1.0
+  lr_factor: 0.5
+  lr_patience: 2
+  lr_threshold: 1.0e-3
+  lr_cooldown: 1
+  early_stop_patience: 5
+  num_workers: 2
+  amp: true
+
+xgboost: {n_estimators: 500, max_depth: 6, learning_rate: 0.05, early_stopping_rounds: 30}
+
+runs:
+  campnet: {}
+  waveform_only: {model: {use_struct: false, use_meta: false}}
+  no_age_sex: {model: {use_meta: false}}
+  resnet_ecg: {model: {type: resnet, width: 64}}
