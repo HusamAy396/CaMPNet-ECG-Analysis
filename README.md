@@ -54,7 +54,7 @@ The model was trained on an NVIDIA RTX 4050 for 25 epochs, with the best checkpo
 pip install -r requirements.txt
 ```
 
-Open `CaMPNet_Phase3_local_reduced.ipynb` to reproduce the Phase 3 experiment using a local copy of MIMIC-IV-ECG and a CUDA-enabled PyTorch environment.
+Open `CaMPNet_Phase3.ipynb` to reproduce the Phase 3 experiment using a local copy of MIMIC-IV-ECG and a CUDA-enabled PyTorch environment.
 
 ## Limitations
 
